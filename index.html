@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Autorización · McVILL</title>
+<style>
+  :root{
+    --paper:#EEF1F2; --surface:#F8FAFA; --ink:#131A1E; --ink-2:#3B494F; --ink-3:#657378;
+    --rule:#C4CFD1; --accent:#0F6E7A; --accent-wash:#DAE9EB;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --paper:#0F1417; --surface:#161D21; --ink:#DFE7E9; --ink-2:#A9B6BA; --ink-3:#7B8A8F;
+      --rule:#2B373C; --accent:#54B8C4; --accent-wash:#11302F;
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--paper); color:var(--ink); min-height:100vh;
+    display:flex; align-items:center; justify-content:center; padding:32px 20px;
+    font:16px/1.6 "IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  main{max-width:56ch; width:100%}
+  .marca{
+    font:500 .7rem/1 ui-monospace,"SFMono-Regular",Consolas,monospace;
+    text-transform:uppercase; letter-spacing:.14em; color:var(--accent); margin-bottom:18px;
+  }
+  h1{font-size:clamp(1.7rem,5vw,2.3rem); line-height:1.15; letter-spacing:-.01em; margin:0 0 18px; text-wrap:balance}
+  p{margin:0 0 15px; color:var(--ink-2)}
+  .caja{
+    background:var(--surface); border:1px solid var(--rule); border-left:3px solid var(--accent);
+    padding:18px 20px; margin:26px 0 0;
+  }
+  .caja p:last-child{margin-bottom:0}
+  code{
+    font:.86em/1 ui-monospace,"SFMono-Regular",Consolas,monospace;
+    background:var(--accent-wash); padding:.15em .4em; border-radius:2px;
+  }
+  footer{
+    margin-top:36px; padding-top:16px; border-top:1px solid var(--rule);
+    font:.76rem/1.7 ui-monospace,"SFMono-Regular",Consolas,monospace; color:var(--ink-3);
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="marca">McVILL · Autorización</div>
+
+  <h1>Esta página no se abre a mano</h1>
+
+  <p>
+    Aquí es donde se otorga permiso para que una herramienta pueda trabajar con la base de datos
+    de McVILL en tu nombre. No hay nada que hacer en esta pantalla: el sistema te trae a la
+    dirección correcta cuando hace falta tu autorización.
+  </p>
+
+  <p>
+    Si llegaste por tu cuenta y esperabas algo más, no te falta nada. Puedes cerrar la pestaña.
+  </p>
+
+  <div class="caja">
+    <p>
+      <strong>¿Te pidieron un código de activación?</strong> Ese código lo entrega el administrador
+      en persona, y se usa una sola vez. No se envía por correo ni se genera desde aquí.
+    </p>
+  </div>
+
+  <footer>
+    Este sitio solo muestra pantallas. No guarda datos, no valida permisos y no toma decisiones:
+    todo eso ocurre del lado del servidor.<br>
+    Uso interno de McVILL.
+  </footer>
+</main>
+</body>
+</html>
