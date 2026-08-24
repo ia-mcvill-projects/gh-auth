@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Autorizar · McVILL</title>
+<style>
+  :root{
+    --paper:#EEF1F2; --surface:#F8FAFA; --ink:#131A1E; --ink-2:#3B494F; --ink-3:#657378;
+    --rule:#C4CFD1; --accent:#0F6E7A; --accent-wash:#DAE9EB; --alarma:#8C2F26;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --paper:#0F1417; --surface:#161D21; --ink:#DFE7E9; --ink-2:#A9B6BA; --ink-3:#7B8A8F;
+      --rule:#2B373C; --accent:#54B8C4; --accent-wash:#11302F; --alarma:#E08C82;
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--paper); color:var(--ink); min-height:100vh;
+    display:flex; align-items:center; justify-content:center; padding:32px 20px;
+    font:16px/1.6 "IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  main{max-width:56ch; width:100%}
+  .marca{
+    font:500 .7rem/1 ui-monospace,"SFMono-Regular",Consolas,monospace;
+    text-transform:uppercase; letter-spacing:.14em; color:var(--accent); margin-bottom:18px;
+  }
+  h1{font-size:clamp(1.5rem,4.4vw,2rem); line-height:1.15; letter-spacing:-.01em; margin:0 0 18px; text-wrap:balance}
+  p{margin:0 0 15px; color:var(--ink-2)}
+  .caja{
+    background:var(--surface); border:1px solid var(--rule); border-left:3px solid var(--accent);
+    padding:18px 20px; margin:22px 0;
+  }
+  .caja.mal{border-left-color:var(--alarma)}
+  .caja p:last-child{margin-bottom:0}
+  code{
+    font:.86em/1 ui-monospace,"SFMono-Regular",Consolas,monospace;
+    background:var(--accent-wash); padding:.15em .4em; border-radius:2px; word-break:break-all;
+  }
+  dl{margin:0; display:grid; grid-template-columns:auto 1fr; gap:8px 16px; align-items:baseline}
+  dt{
+    font:500 .74rem/1.5 ui-monospace,"SFMono-Regular",Consolas,monospace;
+    text-transform:uppercase; letter-spacing:.08em; color:var(--ink-3); white-space:nowrap;
+  }
+  dd{margin:0; color:var(--ink); word-break:break-word}
+  label{display:block; margin:0 0 6px; font-size:.86rem; color:var(--ink-2)}
+  input{
+    width:100%; padding:11px 13px; margin-bottom:16px;
+    background:var(--paper); color:var(--ink); border:1px solid var(--rule); border-radius:3px;
+    font:15px/1.4 inherit;
+  }
+  input:focus{outline:2px solid var(--accent); outline-offset:-1px; border-color:var(--accent)}
+  .botones{display:flex; flex-wrap:wrap; gap:10px; margin-top:24px}
+  button{
+    padding:11px 20px; border-radius:3px; border:1px solid var(--accent);
+    background:var(--accent); color:var(--paper); cursor:pointer;
+    font:500 15px/1.2 inherit;
+  }
+  button.secundario{background:transparent; color:var(--ink-2); border-color:var(--rule)}
+  button:disabled{opacity:.5; cursor:default}
+  details{margin-top:22px; font-size:.86rem; color:var(--ink-3)}
+  summary{cursor:pointer}
+  pre{
+    overflow-x:auto; padding:12px; margin:10px 0 0; background:var(--surface);
+    border:1px solid var(--rule); font:.78rem/1.5 ui-monospace,Consolas,monospace; color:var(--ink-2);
+  }
+  footer{
+    margin-top:36px; padding-top:16px; border-top:1px solid var(--rule);
+    font:.76rem/1.7 ui-monospace,"SFMono-Regular",Consolas,monospace; color:var(--ink-3);
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="marca">McVILL · Autorización</div>
+  <div id="app" aria-live="polite">
+    <h1>Un momento</h1>
+    <p>Comprobando tu sesión.</p>
+  </div>
+  <footer>
+    Esta pantalla recoge y muestra. No decide nada: los permisos se verifican en el servidor,
+    en cada operación.<br>
+    Uso interno de McVILL.
+  </footer>
+</main>
+
+<!--
+  La librería va guardada en este repositorio a propósito, no traída de un CDN.
+  Una pantalla que maneja autenticación no debería depender de que un tercero
+  le sirva el código correcto hoy y mañana.  Versión fijada: ver vendor/README.md
+-->
+<script src="vendor/supabase.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  // Ambos valores son públicos por diseño: la llave publishable existe para vivir
+  // dentro de un navegador y no autoriza nada por sí sola. Lo que autoriza es RLS.
+  var URL_SUPABASE  = "https://jeigxvofvysnunlpswet.supabase.co";
+  var LLAVE_PUBLICA = "sb_publishable_MNI3NfKm5GmDiOdQQXWTgQ_rCgkvrnz";
+  var DOMINIO       = "@mcvill.com";
+
+  var sb  = supabase.createClient(URL_SUPABASE, LLAVE_PUBLICA);
+  var app = document.getElementById("app");
+  var idAutorizacion = new URLSearchParams(location.search).get("authorization_id");
+
+  // ---------------------------------------------------------------- utilidades
+
+  // El nombre del cliente OAuth viene de la base y se pinta en la pantalla.
+  // Escaparlo no es paranoia: una pantalla de consentimiento que interpreta
+  // texto ajeno como HTML es el error clásico de este tipo de página.
+  function esc(v){
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+    });
+  }
+
+  function pinta(html){ app.innerHTML = html; }
+
+  function espera(texto){
+    pinta("<h1>Un momento</h1><p>" + esc(texto) + "</p>");
+  }
+
+  function pintaFallo(titulo, detalle){
+    pinta(
+      "<h1>" + esc(titulo) + "</h1>" +
+      '<div class="caja mal"><p>Nada quedó autorizado. Puedes cerrar la pestaña e intentar de nuevo ' +
+      "desde donde empezaste.</p></div>" +
+      '<details><summary>Detalle técnico</summary><pre>' + esc(volcado(detalle)) + "</pre></details>"
+    );
+  }
+
+  function volcado(x){
+    if (x == null) return "(sin detalle)";
+    if (typeof x === "string") return x;
+    try { return JSON.stringify(x, Object.getOwnPropertyNames(x), 2); }
+    catch (e) { return String(x); }
+  }
+
+  // ------------------------------------------------------------------ pantallas
+
+  function sinParametro(){
+    pinta(
+      "<h1>Esta página no se abre a mano</h1>" +
+      "<p>Falta el identificador de la solicitud, así que no hay nada que autorizar. " +
+      "Esta dirección se abre sola cuando una herramienta pide permiso en tu nombre.</p>" +
+      "<p>Si llegaste por tu cuenta, puedes cerrar la pestaña.</p>"
+    );
+  }
+
+  function login(aviso){
+    pinta(
+      "<h1>Identifícate</h1>" +
+      "<p>Una herramienta está pidiendo permiso para trabajar con la base de datos de McVILL " +
+      "en tu nombre. Antes de decidir, entra con tu cuenta.</p>" +
+      (aviso ? '<div class="caja mal"><p>' + esc(aviso) + "</p></div>" : "") +
+      '<form id="f">' +
+      '<label for="correo">Correo de McVILL</label>' +
+      '<input id="correo" type="email" autocomplete="username" required ' +
+      'placeholder="nombre' + DOMINIO + '" autocapitalize="off" spellcheck="false">' +
+      '<label for="clave">Contraseña</label>' +
+      '<input id="clave" type="password" autocomplete="current-password" required>' +
+      '<div class="botones"><button id="entrar" type="submit">Entrar</button></div>' +
+      "</form>"
+    );
+
+    document.getElementById("f").addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var correo = document.getElementById("correo").value.trim();
+      var clave  = document.getElementById("clave").value;
+      document.getElementById("entrar").disabled = true;
+      espera("Entrando.");
+      sb.auth.signInWithPassword({ email: correo, password: clave }).then(function(r){
+        if (r.error) return login("No se pudo entrar: " + r.error.message);
+        arranca();
+      });
+    });
+  }
+
+  function dominioAjeno(correo){
+    pinta(
+      "<h1>Esa cuenta no es de McVILL</h1>" +
+      "<p>Entraste como <code>" + esc(correo) + "</code>, y este acceso es solo para cuentas " +
+      "<code>" + esc(DOMINIO) + "</code>.</p>" +
+      '<div class="botones"><button id="salir" class="secundario">Salir y usar otra cuenta</button></div>'
+    );
+    document.getElementById("salir").addEventListener("click", function(){
+      sb.auth.signOut().then(function(){ location.reload(); });
+    });
+  }
+
+  function consentimiento(correo, d){
+    var nombre = (d.client && (d.client.name || d.client.client_name)) ||
+                 d.client_name || d.client_id || "una herramienta";
+    var alcances = d.scopes || d.scope || null;
+    if (Array.isArray(alcances)) alcances = alcances.join(", ");
+
+    pinta(
+      "<h1>¿Le das acceso a " + esc(nombre) + "?</h1>" +
+      "<p>Si aceptas, <strong>" + esc(nombre) + "</strong> podrá actuar sobre la base de datos de " +
+      "McVILL identificándose como tú. Verá y cambiará únicamente lo que te corresponde a ti.</p>" +
+      '<div class="caja"><dl>' +
+      "<dt>Tu cuenta</dt><dd>" + esc(correo) + "</dd>" +
+      "<dt>Solicita</dt><dd>" + esc(nombre) + "</dd>" +
+      (alcances ? "<dt>Alcance</dt><dd>" + esc(alcances) + "</dd>" : "") +
+      (d.redirect_uri ? "<dt>Regresa a</dt><dd><code>" + esc(d.redirect_uri) + "</code></dd>" : "") +
+      "</dl></div>" +
+      "<p>Si no reconoces esta solicitud, recházala. No pierdes nada: se puede volver a pedir.</p>" +
+      '<div class="botones">' +
+      '<button id="si">Sí, autorizar</button>' +
+      '<button id="no" class="secundario">No autorizar</button>' +
+      "</div>" +
+      '<details><summary>Detalle técnico</summary><pre>' + esc(volcado(d)) + "</pre></details>"
+    );
+
+    document.getElementById("si").addEventListener("click", function(){
+      decide(true);
+    });
+    document.getElementById("no").addEventListener("click", function(){
+      decide(false);
+    });
+  }
+
+  function decide(aprueba){
+    document.getElementById("si").disabled = true;
+    document.getElementById("no").disabled = true;
+    espera(aprueba ? "Registrando la autorización." : "Registrando el rechazo.");
+
+    // Ojo: estas dos llamadas van del navegador a Supabase con la sesión del
+    // usuario. No pasan por nuestro servidor y no hay forma de ponerles una reja
+    // delante. Por eso el permiso, por sí solo, no alcanza para nada: el servidor
+    // MCP vuelve a comprobar identidad y dominio en CADA llamada de herramienta.
+    // Si redirect_url viene en la respuesta, la librería ya navegó sola.
+    var p = aprueba
+      ? sb.auth.oauth.approveAuthorization(idAutorizacion)
+      : sb.auth.oauth.denyAuthorization(idAutorizacion);
+
+    p.then(function(r){
+      if (r.error) return pintaFallo("No se pudo registrar tu decisión", r.error);
+      if (r.data && r.data.redirect_url) { location.assign(r.data.redirect_url); return; }
+      pinta(
+        "<h1>" + (aprueba ? "Listo" : "Rechazado") + "</h1>" +
+        "<p>" + (aprueba
+          ? "Ya quedó autorizado. Puedes volver a donde empezaste."
+          : "No se otorgó ningún permiso. Puedes cerrar la pestaña.") + "</p>"
+      );
+    });
+  }
+
+  // ------------------------------------------------------------------- arranque
+
+  function arranca(){
+    if (!idAutorizacion) return sinParametro();
+
+    espera("Comprobando tu sesión.");
+    sb.auth.getSession().then(function(r){
+      var sesion = r.data && r.data.session;
+      if (!sesion) return login(null);
+
+      var correo = (sesion.user && sesion.user.email) || "";
+      // Comprobación de comodidad, no una barrera: el navegador es del usuario.
+      // El dominio se exige de verdad en el servidor, en cada llamada.
+      if (correo.toLowerCase().slice(-DOMINIO.length) !== DOMINIO) return dominioAjeno(correo);
+
+      espera("Consultando qué se está solicitando.");
+      sb.auth.oauth.getAuthorizationDetails(idAutorizacion).then(function(res){
+        if (res.error) return pintaFallo("No se pudo leer la solicitud", res.error);
+        var d = res.data;
+        if (!d) return pintaFallo("El servidor no devolvió la solicitud", res);
+
+        // Dos formas posibles: o trae authorization_id (falta consentir) o trae
+        // redirect_url (esta persona ya consintió antes y solo hay que volver).
+        if (!("authorization_id" in d)) {
+          if (d.redirect_url) { location.assign(d.redirect_url); return; }
+          return pintaFallo("Respuesta inesperada del servidor de autorización", d);
+        }
+        consentimiento(correo, d);
+      });
+    });
+  }
+
+  arranca();
+})();
+</script>
+</body>
+</html>

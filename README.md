@@ -40,6 +40,9 @@ con él.
 | Archivo | Qué es |
 |---|---|
 | `index.html` | Página de entrada. Existe para que la raíz no sea un 404 |
+| `consent.html` | La pantalla de autorización. Es la que abre el servidor de identidad |
+| `vendor/supabase.js` | La librería de Supabase, versión fijada. Ver `vendor/README.md` |
+| `.nojekyll` | Apaga el procesamiento de Jekyll: los archivos se sirven tal cual |
 
 ## Mantenimiento
 
