@@ -1,0 +1,8 @@
+# El archivo de terceros va byte por byte. Su SHA-256 esta documentado en
+# vendor/README.md, y una normalizacion de saltos de linea lo invalidaria:
+# el hash dejaria de coincidir en disco y la verificacion perderia sentido.
+vendor/supabase.js binary
+
+# Las paginas se sirven tal cual, con LF, en cualquier maquina.
+*.html text eol=lf
+*.md   text eol=lf
